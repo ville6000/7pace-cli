@@ -13,7 +13,8 @@ toggl-cli history --day 2024-06-03 --json | 7pace-cli sync
 ```
 
 - The Azure DevOps work item ID comes from the entry's description, such as
-  `#1234 fix bug`, `AB#1234 ...` or a leading `1234 - ...`. Entries without one
+  `#1234 fix bug`, `AB#1234 ...` or a leading `1234 - ...` (the number must be
+  followed by a space, so `1:1 with Bob` has no ID). Entries without one
   are skipped and listed.
 - Entries with the same description on the same day become one worklog, with
   the time rounded up to the minute. Days and worklog times are in the timezone

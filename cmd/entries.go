@@ -40,14 +40,16 @@ func readEntries(r io.Reader) ([]timeEntry, error) {
 }
 
 var (
-	workItemHashRe    = regexp.MustCompile(`#(\d+)`)
-	workItemLeadingRe = regexp.MustCompile(`^\s*(\d+)`)
+	workItemHashRe = regexp.MustCompile(`#(\d+)`)
+	// The number must stand alone, so "1:1 with Bob" or "2FA rollout" is not
+	// read as work item 1 or 2.
+	workItemLeadingRe = regexp.MustCompile(`^\s*(\d+)(?:\s|$)`)
 )
 
 // parseWorkItemID extracts an Azure DevOps work item id from a time entry
 // description. It prefers a `#1234` style reference (e.g. `AB#1234`) and falls
-// back to a leading number (e.g. `1234 - do stuff`). Returns false when no id
-// can be found.
+// back to a leading number followed by a space (e.g. `1234 - do stuff`).
+// Returns false when no id can be found.
 func parseWorkItemID(description string) (int, bool) {
 	if m := workItemHashRe.FindStringSubmatch(description); m != nil {
 		id, err := strconv.Atoi(m[1])

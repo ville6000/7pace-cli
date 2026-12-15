@@ -56,6 +56,9 @@ func TestParseWorkItemID(t *testing.T) {
 		{"leading number with spaces", "  42 something", 42, true},
 		{"no id", "just some work", 0, false},
 		{"trailing number only", "work on ticket 99", 0, false},
+		{"number alone", "1234", 1234, true},
+		{"leading number in a word", "2FA rollout", 0, false},
+		{"leading number in a time", "1:1 with Bob", 0, false},
 		{"empty", "", 0, false},
 	}
 	for _, tt := range tests {

@@ -37,9 +37,9 @@ func newSyncCmd(v *viper.Viper) *cobra.Command {
 			"post them to 7pace as worklogs. Entries sharing the same description on the same day\n" +
 			"are combined into a single worklog, with their durations summed and rounded up to the\n" +
 			"nearest minute. The work item id is parsed from the description (e.g. \"#1234\" or a\n" +
-			"leading number); entries without a work item id, and running entries, are skipped.\n" +
-			"There is no de-duplication, so posting the same entries twice creates duplicate\n" +
-			"worklogs — use --dry-run first to preview.",
+			"leading number followed by a space); entries without a work item id, and running\n" +
+			"entries, are skipped. There is no de-duplication, so posting the same entries twice\n" +
+			"creates duplicate worklogs — use --dry-run first to preview.",
 		Example: "  toggl-cli history --week --json | 7pace-cli sync --dry-run\n" +
 			"  toggl-cli history --week --json | 7pace-cli sync\n" +
 			"  toggl-cli history --week --json > week.json && 7pace-cli sync week.json",
