@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"errors"
 	"io"
 	"net/http"
 	"os"
@@ -355,6 +356,31 @@ func TestConfigCommand_WritesTheConfigFile(t *testing.T) {
 	}
 	if perm := info.Mode().Perm(); perm != 0o600 {
 		t.Errorf("config file permissions %o, want 600", perm)
+	}
+}
+
+// With --config, the settings go to that file and the default one is left
+// alone.
+func TestConfigCommand_WritesTheConfigFlagFile(t *testing.T) {
+	v := setupCLITest(t, nil)
+	path := filepath.Join(t.TempDir(), "work.yaml")
+
+	input := "https://7pace.example\n\njdoe\nhunter2\n\n"
+	if _, _, err := executeCommandWithInput(t, v, input, "--config", path, "config"); err != nil {
+		t.Fatalf("config: %v", err)
+	}
+
+	written, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read the --config file: %v", err)
+	}
+	if !strings.Contains(string(written), "https://7pace.example") {
+		t.Errorf("--config file missing the base URL:\n%s", written)
+	}
+
+	defaultPath := filepath.Join(os.Getenv("XDG_CONFIG_HOME"), "7pace-cli", "config.yaml")
+	if _, err := os.Stat(defaultPath); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the default config file was written too (stat: %v)", err)
 	}
 }
 

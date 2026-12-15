@@ -107,19 +107,16 @@ func readSecret(out io.Writer, in io.Reader, reader *bufio.Reader) (string, erro
 	return strings.TrimSpace(line), nil
 }
 
+// writeConfig saves s to the file loadConfig chose: --config when given,
+// otherwise the default location.
 func writeConfig(v *viper.Viper, s settings) error {
-	configPath, err := ConfigPath()
-	if err != nil {
-		return fmt.Errorf("failed to get config path: %w", err)
-	}
+	configPath := v.ConfigFileUsed()
 
 	// The directory does not exist yet on a fresh install, and viper only
 	// creates the file. Keep it private: the file holds a plaintext password.
 	if err := os.MkdirAll(filepath.Dir(configPath), 0o700); err != nil {
 		return fmt.Errorf("failed to create config directory: %w", err)
 	}
-
-	v.SetConfigFile(configPath)
 
 	v.Set("base_url", s.baseURL)
 	v.Set("domain", s.domain)

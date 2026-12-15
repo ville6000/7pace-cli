@@ -8,7 +8,8 @@
 2. `~/.config/7pace-cli/config.yaml`
 
 `7pace-cli config` writes that file, readable only by you. Commands accept
-`--config <file>` to read a different file.
+`--config <file>` to use a different file; `7pace-cli --config <file> config`
+writes to it.
 
 ```yaml
 base_url: https://timetracker.example.com:8090/api/YourCollection/rest  # required
