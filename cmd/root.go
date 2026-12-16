@@ -3,7 +3,9 @@ package cmd
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io/fs"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -56,8 +58,9 @@ func newRootCmd(v *viper.Viper) *cobra.Command {
 }
 
 // loadConfig reads the config file into v: cfgFile when given, otherwise the
-// default location. A missing file is not an error; commands report the
-// settings they need.
+// default location. A missing default file is normal before the first
+// `config` run; any other read error is a warning, not an error, so `config`
+// can still rewrite a broken file.
 func loadConfig(cmd *cobra.Command, v *viper.Viper, cfgFile string) error {
 	if cfgFile != "" {
 		v.SetConfigFile(cfgFile)
@@ -73,6 +76,8 @@ func loadConfig(cmd *cobra.Command, v *viper.Viper, cfgFile string) error {
 
 	if err := v.ReadInConfig(); err == nil {
 		fmt.Fprintln(cmd.ErrOrStderr(), "Using config file:", v.ConfigFileUsed())
+	} else if cfgFile != "" || !errors.Is(err, fs.ErrNotExist) {
+		fmt.Fprintf(cmd.ErrOrStderr(), "Warning: can't read config file %s: %v\n", v.ConfigFileUsed(), err)
 	}
 
 	return nil
