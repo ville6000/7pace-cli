@@ -384,6 +384,37 @@ func TestConfigCommand_WritesTheConfigFlagFile(t *testing.T) {
 	}
 }
 
+// A config file that can't be read is reported, except a missing default file,
+// which is normal before the first `config` run.
+func TestLoadConfig_WarnsWhenTheFileCannotBeRead(t *testing.T) {
+	broken := filepath.Join(t.TempDir(), "broken.yaml")
+	if err := os.WriteFile(broken, []byte("base_url: x\n\tusername: y\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	tests := []struct {
+		name     string
+		args     []string
+		wantWarn bool
+	}{
+		{"broken file", []string{"--config", broken}, true},
+		{"mistyped --config", []string{"--config", filepath.Join(t.TempDir(), "nope.yaml")}, true},
+		{"no default file", nil, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := setupCLITest(t, nil)
+
+			args := append(tt.args, "add", "--duration", "30m")
+			_, stderr, _ := executeCommand(t, v, args...)
+
+			if got := strings.Contains(stderr, "Warning: can't read config file"); got != tt.wantWarn {
+				t.Errorf("warning shown: %v, want %v; stderr:\n%s", got, tt.wantWarn, stderr)
+			}
+		})
+	}
+}
+
 func TestConfigCommand_RequiresTheBaseURL(t *testing.T) {
 	v := setupCLITest(t, nil)
 
